@@ -4,24 +4,25 @@ Concrete coding tasks. Design decisions live in [`design.md`](design.md) and [`a
 
 Only the current sprint is planned. All other open tasks are in the backlog below, sorted by topic, with no sprint or date. When a sprint ends, unfinished tasks go back to the backlog or into the next sprint. Sprints are one week, Saturday to Friday.
 
-## Current sprint: 2 (28 Nov – 4 Dec)
-Coding on 28 and 29 Nov (about 6–7 h), then 5 travel days.
+## Current sprint: 3 (5–11 Dec)
+About 3 h a day, Sun 6 to Fri 11, Wednesday included: **~18 h**. Saturday 5 Dec had no coding. Sprint 2 work is carried over, so deduplication, labels and the baseline move to the next sprint (see the topics below). Learning side: Obsidian sprint note.
+
+Order matters: the parser is landed before it is validated on a second issue, and the forward format is decided before the decode step.
 
 ### Must
-- [ ] Scrubbed fixture and expected items for Data Elixir issue 1, in `tests/fixtures/`. Done when: real markup and every kind of noise are kept, and no real content or tracking URLs remain. Fixture is committed; check with `backlog-check`, including the leak search (15–30 min)
-- [ ] First failing parser test. Done when: it fails for the expected reason (30–60 min). Decide first what the parser returns: the expected JSON has `source` and `date` per item, the dataclasses have them on `NewsletterIssue`
-- [ ] Data Elixir parser. Done when: the issue 1 test passes (3–5 h)
-- [ ] Refactor, review, commit and open a PR (30–60 min)
+- [ ] **Land the Data Elixir parser** (draft exists, both tests pass, nothing is committed yet). Done when: the PR is open, tests, mypy and ruff are green, and I can explain every function without notes (2.5–3.5 h). Steps:
+  - Commit in small steps: dependency (`pyproject.toml`, `uv.lock`), then the parser. The old stub is still staged, so check `git status` first
+  - Run `backlog-check` on the issue 1 fixture, including the leak search, because it is still open from Sprint 2 (15–30 min)
+  - Read the parser line by line and mark every line I cannot explain
+  - Own tests, written first: HTML without articles raises `ValueError`; the ad block is not an article; the sponsored article has `sponsored=True`. Then break one rule on purpose and see which test fails; if none does, a test is missing
+  - Refactor by hand (names, function size), then run `clean-code-review` and open the PR
+- [ ] **IMAP smoke test** (throwaway, not the adapter): `.env` in the repo root, then step 6 of [`setup-imap.md`](setup-imap.md), read-only. Done when: it prints the message count. Then decide how to forward more issues (inline loses the original headers; forward as attachment keeps them) and forward 2 test mails to see what arrives. Decide before the decode step (30–60 min)
+- [ ] **Validate Data Elixir on issue 2.** Write its scrubbed fixture and the expected items first, before running the parser. Done when: the result is checked against its gold set, and every failing rule is listed as template-specific or not. Fix each one test-first (1.5–2.5 h)
+- [ ] **Decode step:** raw mail → decoded HTML, with its own test (see [design](design.md), section 12). Use a small synthetic `.eml` with made-up content, never a real mail. Done when: the test passes and the parser gets the HTML it expects (2–3 h)
 
 ### Stretch
-- [ ] Validate Data Elixir on issue 2, with its fixture and expected items. Done when: the result is checked against its gold set (1.5–2.5 h)
-
-### Optional on travel days
-Never required. Finish the Must tasks first.
-- [ ] Evening: architecture sketch, layers and entities, drawn; paper is fine (30–60 min)
-- [ ] Evening: check whether Data Science Weekly and True Positive Weekly share the Data Elixir template. Check only (30 min)
-- [ ] Evening: request a Google Takeout mail export and check that the original headers are kept. Keep it out of git (30–45 min, plus waiting for the export)
-- [ ] Half day: URL canonicalization, test-first, with made-up URLs and no network. Redirect resolving and duplicate detection stay in the backlog (1.5–2.5 h)
+- [ ] URL canonicalization, test-first, with made-up URLs and no network. Redirect resolving and duplicate detection stay in the backlog (1.5–2.5 h)
+- [ ] Check whether Data Science Weekly and True Positive Weekly share the Data Elixir template. Check only (30 min)
 
 ## Open tasks by topic
 
@@ -79,10 +80,14 @@ Links are per-subscriber tracking redirects, so they have to be resolved first (
 - [ ] README and architecture diagram
 
 ## Blocked or parked
-- [ ] **IMAP access (blocked):** app password stored in an environment variable, see [`setup-imap.md`](setup-imap.md). The parser does not depend on it. If switching to the Gmail API later: OAuth `gmail.readonly`, and publish the app "In production" so the refresh token does not expire after 7 days
+- [ ] **IMAP access (set up, untested; smoke test in Sprint 3):** app password stored in an environment variable, see [`setup-imap.md`](setup-imap.md). The parser does not depend on it. If switching to the Gmail API later: OAuth `gmail.readonly`, and publish the app "In production" so the refresh token does not expire after 7 days
 - [ ] **Podman machine and first container (parked):** on 2026-11-23, `podman machine init` worked but `start` failed (`vfkit exited unexpectedly`). Podman 5.6.2, Intel Mac (i7-1068NG7, AVX-512), default Fedora CoreOS image (kernel 6.15.10): the guest logs an xsave warning at boot, hangs, and SSH never comes up. Ideas: an older machine image (`podman machine init --image ...`), a newer Podman, or Colima/Lima
 
 ## Done
+
+### Sprint 2
+- [x] Data Elixir issue 1: scrubbed fixture and expected items in `tests/fixtures/dataelixir/` (leak search still to do, moved to Sprint 3)
+- [x] First failing parser test, then a parser draft that passes it. Parser review, commit and PR moved to Sprint 3
 
 ### Sprint 1
 - [x] Repo with uv, ruff, pytest and pre-commit
