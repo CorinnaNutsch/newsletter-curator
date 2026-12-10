@@ -32,7 +32,7 @@ def expected_issue() -> NewsletterIssue:
     return NewsletterIssue(
         source=items[0]["source"],
         date=date.fromisoformat(items[0]["date"]),
-        articles=articles,
+        articles=tuple(articles),
     )
 
 

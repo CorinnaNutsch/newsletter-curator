@@ -26,7 +26,7 @@ def parse_email(raw_html: str) -> NewsletterIssue:
     articles = [article for article in parsed_headings if article is not None]
     if not articles:
         raise ValueError("No articles found")
-    return NewsletterIssue(source=SOURCE, date=_parse_publish_date(soup), articles=articles)
+    return NewsletterIssue(source=SOURCE, date=_parse_publish_date(soup), articles=tuple(articles))
 
 
 def _parse_publish_date(soup: BeautifulSoup) -> date:

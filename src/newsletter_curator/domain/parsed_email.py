@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from datetime import date
 
 
-@dataclass
+@dataclass(frozen=True)
 class NewsletterArticle:
     title: str
     url: str
@@ -10,8 +10,8 @@ class NewsletterArticle:
     text: str
 
 
-@dataclass
+@dataclass(frozen=True)
 class NewsletterIssue:
     source: str
     date: date
-    articles: list[NewsletterArticle]
+    articles: tuple[NewsletterArticle, ...]
