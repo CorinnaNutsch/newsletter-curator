@@ -10,12 +10,14 @@ About 3 h a day, Sun 6 to Fri 11, Wednesday included: **~18 h**. Saturday 5 Dec 
 Order matters: the parser is landed before it is validated on a second issue, and the forward format is decided before the decode step.
 
 ### Must
-- [ ] **Land the Data Elixir parser** (draft exists, both tests pass, nothing is committed yet). Done when: the PR is open, tests, mypy and ruff are green, and I can explain every function without notes (2.5–3.5 h). Steps:
-  - Commit in small steps: dependency (`pyproject.toml`, `uv.lock`), then the parser. The old stub is still staged, so check `git status` first
-  - Run `backlog-check` on the issue 1 fixture, including the leak search, because it is still open from Sprint 2 (15–30 min)
-  - Read the parser line by line and mark every line I cannot explain
-  - Own tests, written first: HTML without articles raises `ValueError`; the ad block is not an article; the sponsored article has `sponsored=True`. Then break one rule on purpose and see which test fails; if none does, a test is missing
-  - Refactor by hand (names, function size), then run `clean-code-review` and open the PR
+- [ ] **Land the Data Elixir parser** (committed and pushed on `email-parser`; 7 tests, mypy and ruff green). Done when: the PR is open, tests, mypy and ruff are green, and I can explain every function without notes (2.5–3.5 h). Steps:
+  - [x] Commit in small steps: dependency (`pyproject.toml`, `uv.lock`), then the parser
+  - [x] Run `backlog-check` on the issue 1 fixture, including the leak search (10 Dec: clean, only `example.com` links and addresses)
+  - [ ] Read the parser line by line and mark every line I cannot explain
+  - [x] Own tests: HTML without articles raises `ValueError`; the ad block is not an article; the sponsored article has `sponsored=True`; plus missing date and unexpected layout
+  - [ ] Break one rule on purpose and see which test fails; if none does, a test is missing
+  - [x] Refactor (names, function size) after `clean-code-review`: tests, no hidden mutation, frozen domain objects, modules renamed. The error policy moved to the Parser topic below
+  - [ ] Open the PR
 - [ ] **IMAP smoke test** (throwaway, not the adapter): `.env` in the repo root, then step 6 of [`setup-imap.md`](setup-imap.md), read-only. Done when: it prints the message count. Then decide how to forward more issues (inline loses the original headers; forward as attachment keeps them) and forward 2 test mails to see what arrives. Decide before the decode step (30–60 min)
 - [ ] **Validate Data Elixir on issue 2.** Write its scrubbed fixture and the expected items first, before running the parser. Done when: the result is checked against its gold set, and every failing rule is listed as template-specific or not. Fix each one test-first (1.5–2.5 h)
 - [ ] **Decode step:** raw mail → decoded HTML, with its own test (see [design](design.md), section 12). Use a small synthetic `.eml` with made-up content, never a real mail. Done when: the test passes and the parser gets the HTML it expects (2–3 h)
@@ -87,7 +89,7 @@ Links are per-subscriber tracking redirects, so they have to be resolved first (
 ## Done
 
 ### Sprint 2
-- [x] Data Elixir issue 1: scrubbed fixture and expected items in `tests/fixtures/dataelixir/` (leak search still to do, moved to Sprint 3)
+- [x] Data Elixir issue 1: scrubbed fixture and expected items in `tests/fixtures/dataelixir/` (leak search done in Sprint 3, 10 Dec)
 - [x] First failing parser test, then a parser draft that passes it. Parser review, commit and PR moved to Sprint 3
 
 ### Sprint 1
