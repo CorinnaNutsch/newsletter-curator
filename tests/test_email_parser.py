@@ -8,6 +8,7 @@ from newsletter_curator.adapters.email_parser import parse_email
 from newsletter_curator.domain.parsed_email import NewsletterArticle, NewsletterIssue
 
 DATA_DIR = Path(__file__).parent / "fixtures/dataelixir/"
+PUBLISH_DATE_LINE = "<div>March 9, 2027</div>"
 
 
 @pytest.fixture
@@ -35,22 +36,6 @@ def expected_issue() -> NewsletterIssue:
     )
 
 
-def test_complete_item_list_retrieved(raw_html: str) -> None:
-    parsed_issue = parse_email(raw_html)
-    assert len(parsed_issue.articles) == 10
-
-
-def test_full_comparison_match(raw_html: str, expected_issue: NewsletterIssue) -> None:
-    parsed_issue = parse_email(raw_html)
-    assert parsed_issue == expected_issue
-
-
-def test_raise_valueerror_for_html_without_articles() -> None:
-    raw_html = ""
-    with pytest.raises(ValueError, match="No articles found"):
-        parse_email(raw_html)
-
-
 def _article_block(title: str, footer: str) -> str:
     """One block in the Data Elixir layout: heading row, then text row with an italic footer."""
     return (
@@ -59,13 +44,30 @@ def _article_block(title: str, footer: str) -> str:
     )
 
 
-def _issue_html(*article_blocks: str) -> str:
-    """A minimal issue: the publish date, then the given blocks."""
-    return f"<html><body><div>March 9, 2027</div>{''.join(article_blocks)}</body></html>"
+def _issue_html(*blocks: str) -> str:
+    """A minimal issue: the given blocks in order. Add PUBLISH_DATE_LINE to get a valid issue."""
+    return f"<html><body>{''.join(blocks)}</body></html>"
 
 
-def test_sponsor_ad_block_is_skipped() -> None:
+# Real issue (gold set)
+
+
+def test_issue_1_returns_all_ten_articles(raw_html: str) -> None:
+    parsed_issue = parse_email(raw_html)
+    assert len(parsed_issue.articles) == 10
+
+
+def test_issue_1_matches_expected_items(raw_html: str, expected_issue: NewsletterIssue) -> None:
+    parsed_issue = parse_email(raw_html)
+    assert parsed_issue == expected_issue
+
+
+# Template rules
+
+
+def test_ad_block_is_skipped() -> None:
     raw_html = _issue_html(
+        PUBLISH_DATE_LINE,
         _article_block("Real Article", "by Jane Doe"),
         _article_block("Buy Our Tool", "*Message from this week's sponsor: Acme"),
     )
@@ -75,6 +77,7 @@ def test_sponsor_ad_block_is_skipped() -> None:
 
 def test_sponsored_article_is_flagged() -> None:
     raw_html = _issue_html(
+        PUBLISH_DATE_LINE,
         _article_block("Normal Article", "by Jane Doe"),
         _article_block("Sponsored Article", "// sponsored"),
     )
@@ -83,3 +86,28 @@ def test_sponsored_article_is_flagged() -> None:
         "Normal Article": False,
         "Sponsored Article": True,
     }
+
+
+# Template mismatch
+
+
+def test_html_without_articles_raises() -> None:
+    with pytest.raises(ValueError, match="No articles found"):
+        parse_email("")
+
+
+def test_issue_without_publish_date_raises() -> None:
+    raw_html = _issue_html(_article_block("Some Article", "by Jane Doe"))
+    with pytest.raises(ValueError, match="No publish date found"):
+        parse_email(raw_html)
+
+
+def test_heading_without_link_raises() -> None:
+    # Documents the current strict policy. Review finding 1 may change it to "skip".
+    raw_html = _issue_html(
+        PUBLISH_DATE_LINE,
+        _article_block("Some Article", "by Jane Doe"),
+        "<h3>Jobs</h3>",
+    )
+    with pytest.raises(ValueError, match="Unexpected article layout"):
+        parse_email(raw_html)
