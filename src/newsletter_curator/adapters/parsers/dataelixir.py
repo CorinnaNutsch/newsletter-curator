@@ -6,7 +6,7 @@ from typing import NamedTuple
 
 from bs4 import BeautifulSoup, Tag
 
-from newsletter_curator.domain.parsed_email import NewsletterArticle, NewsletterIssue
+from newsletter_curator.domain.newsletter import NewsletterArticle, NewsletterIssue
 
 SOURCE = "Data Elixir"
 SPONSORED_LABEL = "// sponsored"
@@ -19,7 +19,7 @@ class _BodyParts(NamedTuple):
     footer: str
 
 
-def parse_email(raw_html: str) -> NewsletterIssue:
+def parse_issue(raw_html: str) -> NewsletterIssue:
     """Parse the decoded HTML of one issue. Raise ValueError if the template doesn't match."""
     soup = BeautifulSoup(raw_html, "html.parser")
     parsed_headings = (_parse_article(heading) for heading in soup.find_all("h3"))

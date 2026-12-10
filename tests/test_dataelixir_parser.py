@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from newsletter_curator.adapters.email_parser import parse_email
-from newsletter_curator.domain.parsed_email import NewsletterArticle, NewsletterIssue
+from newsletter_curator.adapters.parsers.dataelixir import parse_issue
+from newsletter_curator.domain.newsletter import NewsletterArticle, NewsletterIssue
 
 DATA_DIR = Path(__file__).parent / "fixtures/dataelixir/"
 PUBLISH_DATE_LINE = "<div>March 9, 2027</div>"
@@ -53,12 +53,12 @@ def _issue_html(*blocks: str) -> str:
 
 
 def test_issue_1_returns_all_ten_articles(raw_html: str) -> None:
-    parsed_issue = parse_email(raw_html)
+    parsed_issue = parse_issue(raw_html)
     assert len(parsed_issue.articles) == 10
 
 
 def test_issue_1_matches_expected_items(raw_html: str, expected_issue: NewsletterIssue) -> None:
-    parsed_issue = parse_email(raw_html)
+    parsed_issue = parse_issue(raw_html)
     assert parsed_issue == expected_issue
 
 
@@ -71,7 +71,7 @@ def test_ad_block_is_skipped() -> None:
         _article_block("Real Article", "by Jane Doe"),
         _article_block("Buy Our Tool", "*Message from this week's sponsor: Acme"),
     )
-    parsed_issue = parse_email(raw_html)
+    parsed_issue = parse_issue(raw_html)
     assert [article.title for article in parsed_issue.articles] == ["Real Article"]
 
 
@@ -81,7 +81,7 @@ def test_sponsored_article_is_flagged() -> None:
         _article_block("Normal Article", "by Jane Doe"),
         _article_block("Sponsored Article", "// sponsored"),
     )
-    parsed_issue = parse_email(raw_html)
+    parsed_issue = parse_issue(raw_html)
     assert {article.title: article.sponsored for article in parsed_issue.articles} == {
         "Normal Article": False,
         "Sponsored Article": True,
@@ -93,13 +93,13 @@ def test_sponsored_article_is_flagged() -> None:
 
 def test_html_without_articles_raises() -> None:
     with pytest.raises(ValueError, match="No articles found"):
-        parse_email("")
+        parse_issue("")
 
 
 def test_issue_without_publish_date_raises() -> None:
     raw_html = _issue_html(_article_block("Some Article", "by Jane Doe"))
     with pytest.raises(ValueError, match="No publish date found"):
-        parse_email(raw_html)
+        parse_issue(raw_html)
 
 
 def test_heading_without_link_raises() -> None:
@@ -110,4 +110,4 @@ def test_heading_without_link_raises() -> None:
         "<h3>Jobs</h3>",
     )
     with pytest.raises(ValueError, match="Unexpected article layout"):
-        parse_email(raw_html)
+        parse_issue(raw_html)
