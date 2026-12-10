@@ -30,6 +30,7 @@ Order matters: the parser is landed before it is validated on a second issue, an
 One source at a time: build against issue 1's gold set, then validate on the held-out issue 2. Output is raw mail → items (title, url, source, date, text). Tests first.
 
 - [ ] Decode step: raw mail → decoded HTML, with its own test (see [design](design.md), section 12)
+- [ ] Error policy for unexpected layouts (from the parser review). Now any `<h3>` without a link or body row makes the whole issue fail, and all errors are plain `ValueError`. Decide strict (fail) or lenient (skip and log) during the issue 2 validation, write the choice in [design](design.md), and consider a custom `TemplateMismatchError(ValueError)`. Change `test_heading_without_link_raises` first if the policy changes (1–1.5 h)
 - [ ] Data Science Weekly parser: first check whether it shares a template. Done when: validated on issue 2
 - [ ] True Positive Weekly parser: first check whether it shares a template. Done when: validated on issue 2
 
