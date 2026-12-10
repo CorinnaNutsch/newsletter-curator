@@ -2,6 +2,7 @@
 
 import re
 from datetime import date, datetime
+from typing import NamedTuple
 
 from bs4 import BeautifulSoup, Tag
 
@@ -11,6 +12,11 @@ SOURCE = "Data Elixir"
 SPONSORED_LABEL = "// sponsored"
 AD_FOOTER_PREFIX = "*Message from this week's sponsor"
 PUBLISH_DATE_PATTERN = re.compile(r"^\s*[A-Z][a-z]+ \d{1,2}, \d{4}\s*$")
+
+
+class _BodyParts(NamedTuple):
+    text: str
+    footer: str
 
 
 def parse_email(raw_html: str) -> NewsletterIssue:
@@ -40,25 +46,27 @@ def _parse_article(heading: Tag) -> NewsletterArticle | None:
     if link is None or body is None:
         raise ValueError(f"Unexpected article layout: {title!r}")
 
-    footer = _extract_footer(body)
-    if footer.startswith(AD_FOOTER_PREFIX):
+    parts = _split_body(body)
+    if parts.footer.startswith(AD_FOOTER_PREFIX):
         return None
 
     return NewsletterArticle(
         title=title,
         url=str(link["href"]),
-        sponsored=footer == SPONSORED_LABEL,
-        text=_normalize_whitespace(body.get_text()),
+        sponsored=parts.footer == SPONSORED_LABEL,
+        text=parts.text,
     )
 
 
-def _extract_footer(body: Tag) -> str:
-    """Remove the italic footer (author, sponsor label or ad note) and return its text."""
+def _split_body(body: Tag) -> _BodyParts:
+    """Split the body into its text and its italic footer (author, sponsor label or ad note).
+
+    The footer is removed from the tree, so the text does not contain it.
+    """
     italics = body.find_all("i")
-    if not italics:
-        return ""
-    footer = italics[-1].extract()
-    return _normalize_whitespace(footer.get_text())
+    footer = italics[-1].extract().get_text() if italics else ""
+    text = body.get_text()  # must run after the extract above
+    return _BodyParts(text=_normalize_whitespace(text), footer=_normalize_whitespace(footer))
 
 
 def _normalize_whitespace(text: str) -> str:
