@@ -1,4 +1,4 @@
-# Fixtures mimic messy real email HTML, so no hook may rewrite them.
+ # Fixtures mimic messy real email HTML, so no hook may rewrite them.
 exclude: ^tests/fixtures/
 
 repos:

@@ -71,3 +71,15 @@ def test_sponsor_ad_block_is_skipped() -> None:
     )
     parsed_issue = parse_email(raw_html)
     assert [article.title for article in parsed_issue.articles] == ["Real Article"]
+
+
+def test_sponsored_article_is_flagged() -> None:
+    raw_html = _issue_html(
+        _article_block("Normal Article", "by Jane Doe"),
+        _article_block("Sponsored Article", "// sponsored"),
+    )
+    parsed_issue = parse_email(raw_html)
+    assert {article.title: article.sponsored for article in parsed_issue.articles} == {
+        "Normal Article": False,
+        "Sponsored Article": True,
+    }
