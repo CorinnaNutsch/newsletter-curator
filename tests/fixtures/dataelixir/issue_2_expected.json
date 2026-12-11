@@ -1,0 +1,82 @@
+[
+  {
+    "title": "The city is tired of parking apps.",
+    "url": "https://tracking.example.com/link-06",
+    "source": "Data Elixir",
+    "date": "2027-04-06",
+    "sponsored": false,
+    "text": "Survey answers don't always match what people do, but residents are clearly losing patience with parking apps. Even if you’re not interested in the details, the charts are worth a look."
+  },
+  {
+    "title": "I found a hum that reveals when a video was filmed (it's in every city)",
+    "url": "https://tracking.example.com/link-07",
+    "source": "Data Elixir",
+    "date": "2027-04-06",
+    "sponsored": false,
+    "text": "This is careful detective work that starts with a short clip, a shadow, and a power line you can’t see. Can you work out when it was recorded?"
+  },
+  {
+    "title": "The Rainy Day Myth Goes to the Stadium",
+    "url": "https://tracking.example.com/link-08",
+    "source": "Data Elixir",
+    "date": "2027-04-06",
+    "sponsored": false,
+    "text": "A TV sponsor claimed that football matches have more goals on rainy days. And they had numbers to back it up. Robin Analyst rechecked the figures and found a good case study in small samples, misleading ratios, and hand-picked seasons. This is a fun investigation, including old match records, simulations, and lots of charts along the way."
+  },
+  {
+    "title": "My Rough Notes on Building Bootstrap Intervals From Scratch",
+    "url": "https://tracking.example.com/link-09",
+    "source": "Data Elixir",
+    "date": "2027-04-06",
+    "sponsored": false,
+    "text": "Reporting a single number can make an estimate look more certain than it really is. Resampling offers a simple way to show the uncertainty by repeating the analysis on many versions of the same data. This hands-on walkthrough builds the method from scratch in R and compares the results with an established package."
+  },
+  {
+    "title": "When Do Uplift Models Beat OLS / GLM / GBM?",
+    "url": "https://tracking.example.com/link-10",
+    "source": "Data Elixir",
+    "date": "2027-04-06",
+    "sponsored": false,
+    "text": "A model can predict which users will leave and still be poor at finding the users a discount could keep. That's one of several lessons in this hands-on comparison of uplift methods and standard models, using simulations where the true effects are known."
+  },
+  {
+    "title": "Turn Wrong Answers Into Checks",
+    "url": "https://tracking.example.com/link-11",
+    "source": "Data Elixir",
+    "date": "2027-04-06",
+    "sponsored": true,
+    "text": "Every wrong answer from a report assistant is a chance to improve the system. In this webinar from ExampleCo, you'll learn how to save failures as regression checks, keep shared metric definitions up to date, and compare new answers against known results. It's a practical way to build analytics tools you can trust. Join the webinar on April 21."
+  },
+  {
+    "title": "Report assistants built by analytics teams",
+    "url": "https://tracking.example.com/link-14",
+    "source": "Data Elixir",
+    "date": "2027-04-06",
+    "sponsored": false,
+    "text": "This list of curated write-ups goes beyond demos to show what analytics teams are actually shipping and what it takes to make those tools useful day to day. You can browse the write-ups by the kind of problem they solve, which makes it a good resource for anyone facing similar problems."
+  },
+  {
+    "title": "How to make interactive maps you can share as one file",
+    "url": "https://tracking.example.com/link-15",
+    "source": "Data Elixir",
+    "date": "2027-04-06",
+    "sponsored": false,
+    "text": "This hands-on R tutorial combines leaflet, htmlwidgets, and Quarto to build self-contained interactive maps. It covers hover labels, simple filters, and a little bit of JavaScript to tie everything together. The final result is an HTML file that anyone can open locally without a server."
+  },
+  {
+    "title": "Cats of Seattle, Names and Colors Edition",
+    "url": "https://tracking.example.com/link-16",
+    "source": "Data Elixir",
+    "date": "2027-04-06",
+    "sponsored": false,
+    "text": "Do cats live longer where there’s a garden? Mostly not. Starting with a simple question and city pet license data, this walkthrough uses maps and plots to work through missing values, a weak proxy for age, and competing explanations before finding that household income is a much stronger predictor than garden space."
+  },
+  {
+    "title": "How Seating Charts Are Like a Möbius Strip",
+    "url": "https://tracking.example.com/link-17",
+    "source": "Data Elixir",
+    "date": "2027-04-06",
+    "sponsored": false,
+    "text": "A Möbius strip is a surface with only one side and one edge. It turns out that it also describes an old puzzle in fair seating plans. This article shows how researchers found the link, with visualizations that make the abstract mathematics easy to follow."
+  }
+]
