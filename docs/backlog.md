@@ -10,16 +10,16 @@ About 3 h a day, Sun 6 to Fri 11, Wednesday included: **~18 h**. Saturday 5 Dec 
 Order matters: the parser is landed before it is validated on a second issue, and the forward format is decided before the decode step.
 
 ### Must
-- [ ] **Land the Data Elixir parser** (committed and pushed on `email-parser`; 7 tests, mypy and ruff green). Done when: the PR is open, tests, mypy and ruff are green, and I can explain every function without notes (2.5–3.5 h). Steps:
+- [x] **Land the Data Elixir parser** (committed and pushed on `email-parser`; 7 tests, mypy and ruff green). Done when: the PR is open, tests, mypy and ruff are green, and I can explain every function without notes (2.5–3.5 h). Steps:
   - [x] Commit in small steps: dependency (`pyproject.toml`, `uv.lock`), then the parser
   - [x] Run `backlog-check` on the issue 1 fixture, including the leak search (10 Dec: clean, only `example.com` links and addresses)
-  - [ ] Read the parser line by line and mark every line I cannot explain
+  - [x] Read the parser line by line and mark every line I cannot explain (11 Dec: explained every function; corrected: `_split_body` still uses `extract()` and changes the soup tree)
   - [x] Own tests: HTML without articles raises `ValueError`; the ad block is not an article; the sponsored article has `sponsored=True`; plus missing date and unexpected layout
-  - [ ] Break one rule on purpose and see which test fails; if none does, a test is missing
+  - [x] Break one rule on purpose and see which test fails; if none does, a test is missing (11 Dec: `SPONSORED_LABEL` changed, caught by 3 tests. Not tried yet: `italics[-1]` → `italics[0]`, likely no test catches it)
   - [x] Refactor (names, function size) after `clean-code-review`: tests, no hidden mutation, frozen domain objects, modules renamed. The error policy moved to the Parser topic below
   - [x] Open the PR
 - [ ] **IMAP smoke test** (throwaway, not the adapter): `.env` in the repo root, then step 6 of [`setup-imap.md`](setup-imap.md), read-only. Done when: it prints the message count. Then decide how to forward more issues (inline loses the original headers; forward as attachment keeps them) and forward 2 test mails to see what arrives (30–60 min). **Moves to Sprint 4** (10 Dec): not blocking, the decode step works on the local `.eml` files. The forward format only changes how forwarded mails are unwrapped later
-- [ ] **Validate Data Elixir on issue 2.** Write its scrubbed fixture and the expected items first, before running the parser. Source: `data/newsletter_spike/raw_emails/dataelixir_596.eml`. Split (10 Dec): Claude prepares the fixture and the expected items without running the parser; I spot-check the expected items against the original before the first parser run. Done when: the result is checked against its gold set, and every failing rule is listed as template-specific or not. Fix each one test-first (1.5–2.5 h)
+- [x] **Validate Data Elixir on issue 2.** Write its scrubbed fixture and the expected items first, before running the parser. Source: `data/newsletter_spike/raw_emails/dataelixir_596.eml`. Split (10 Dec): Claude prepares the fixture and the expected items without running the parser; I spot-check the expected items against the original before the first parser run. Done when: the result is checked against its gold set, and every failing rule is listed as template-specific or not. Fix each one test-first (1.5–2.5 h). 11 Dec: passes with no parser change, gold-set tests now parametrized over both issues. No failing rules; issue 2 added `<h1>` sections, link text in the body and a zero-padded date
 - [ ] **Decode step:** raw mail → decoded HTML, with its own test (see [design](design.md), section 12). Use a small synthetic `.eml` with made-up content, never a real mail. Done when: the test passes and the parser gets the HTML it expects (2–3 h). Then run it on `dataelixir_596.eml` and compare with the fixture's decoded working copy
 
 ### Stretch
@@ -32,7 +32,7 @@ Order matters: the parser is landed before it is validated on a second issue, an
 One source at a time: build against issue 1's gold set, then validate on the held-out issue 2. Output is raw mail → items (title, url, source, date, text). Tests first.
 
 - [ ] Decode step: raw mail → decoded HTML, with its own test (see [design](design.md), section 12)
-- [ ] Error policy for unexpected layouts (from the parser review). Now any `<h3>` without a link or body row makes the whole issue fail, and all errors are plain `ValueError`. Decide strict (fail) or lenient (skip and log) during the issue 2 validation, write the choice in [design](design.md), and consider a custom `TemplateMismatchError(ValueError)`. Change `test_heading_without_link_raises` first if the policy changes (1–1.5 h)
+- [ ] Error policy for unexpected layouts (from the parser review). Now any `<h3>` without a link or body row makes the whole issue fail, and all errors are plain `ValueError`. Decide strict (fail) or lenient (skip and log) (issue 2 gave no evidence either way: it had no bad layout), write the choice in [design](design.md), and consider a custom `TemplateMismatchError(ValueError)`. Change `test_heading_without_link_raises` first if the policy changes (1–1.5 h)
 - [ ] Data Science Weekly parser: first check whether it shares a template. Done when: validated on issue 2
 - [ ] True Positive Weekly parser: first check whether it shares a template. Done when: validated on issue 2
 
