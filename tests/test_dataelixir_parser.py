@@ -11,14 +11,20 @@ DATA_DIR = Path(__file__).parent / "fixtures/dataelixir/"
 PUBLISH_DATE_LINE = "<div>March 9, 2027</div>"
 
 
-@pytest.fixture
-def raw_html() -> str:
-    return (DATA_DIR / "issue_1.html").read_text(encoding="utf-8")
+@pytest.fixture(params=["issue_1", "issue_2"])
+def issue_name(request: pytest.FixtureRequest) -> str:
+    """Each real issue in the gold set; tests using it run once per issue."""
+    return str(request.param)
 
 
 @pytest.fixture
-def expected_issue() -> NewsletterIssue:
-    items = json.loads((DATA_DIR / "issue_1_expected.json").read_text(encoding="utf-8"))
+def raw_html(issue_name: str) -> str:
+    return (DATA_DIR / f"{issue_name}.html").read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def expected_issue(issue_name: str) -> NewsletterIssue:
+    items = json.loads((DATA_DIR / f"{issue_name}_expected.json").read_text(encoding="utf-8"))
     articles = [
         NewsletterArticle(
             title=item["title"],
@@ -49,15 +55,17 @@ def _issue_html(*blocks: str) -> str:
     return f"<html><body>{''.join(blocks)}</body></html>"
 
 
-# Real issue (gold set)
+# Real issues (gold set)
 
 
-def test_issue_1_returns_all_ten_articles(raw_html: str) -> None:
+def test_real_issue_returns_expected_article_count(
+    raw_html: str, expected_issue: NewsletterIssue
+) -> None:
     parsed_issue = parse_issue(raw_html)
-    assert len(parsed_issue.articles) == 10
+    assert len(parsed_issue.articles) == len(expected_issue.articles)
 
 
-def test_issue_1_matches_expected_items(raw_html: str, expected_issue: NewsletterIssue) -> None:
+def test_real_issue_matches_expected_items(raw_html: str, expected_issue: NewsletterIssue) -> None:
     parsed_issue = parse_issue(raw_html)
     assert parsed_issue == expected_issue
 
